@@ -1,16 +1,16 @@
 // Hand-rolled Turso HTTP client — deliberately not the @libsql/client npm
-// package. That package's /http build still transitively references
-// @libsql/hrana-client -> @libsql/isomorphic-ws's "workerd" export
-// condition, which esbuild fails to resolve when OpenNext bundles this app
-// for Cloudflare on Windows (a confirmed upstream bug, not a
-// misconfiguration — the OpenNext maintainers' own guidance is "WSL is the
-// only supported way to build on Windows"). Plain fetch() has zero
+// package. That package's every entry point (default, /web, /http) still
+// transitively references @libsql/hrana-client -> @libsql/isomorphic-ws's
+// "workerd" export condition, which esbuild fails to resolve when OpenNext
+// bundles this app for Cloudflare on Windows (a confirmed upstream bug, not
+// a misconfiguration — the OpenNext maintainers' own guidance is "WSL is
+// the only supported way to build on Windows"). Plain fetch() has zero
 // bundling surface, so it sidesteps the problem entirely. Talks directly to
 // Turso's documented HTTP pipeline API: https://docs.turso.tech/sdk/http/reference
 //
-// admin/ (running on Node.js via Netlify, not this Worker) still uses the
-// real @libsql/client package — this file exists only because ROOT builds
-// on Windows for Cloudflare specifically.
+// Used by both the public site's reads and /admin's writes — the local
+// admin-user/seed CLI scripts are the one exception, since those run in
+// real Node.js (not this Worker) and use the real @libsql/client package.
 
 type TursoValue = string | number | boolean | null
 
@@ -97,4 +97,47 @@ export function parseJsonColumn<T>(raw: unknown, fallback: T): T {
   } catch {
     return fallback
   }
+}
+
+function camelToSnake(s: string): string {
+  return s.replace(/[A-Z]/g, (m) => '_' + m.toLowerCase())
+}
+
+// Arrays/objects (the json-mode columns) -> JSON text; Date -> whole
+// seconds since epoch, matching the convention already used by data
+// written through Drizzle earlier in this project (mode: 'timestamp');
+// everything else passes straight to toArg().
+function serializeValue(v: unknown): TursoValue {
+  if (v === undefined) return null
+  if (v instanceof Date) return Math.floor(v.getTime() / 1000)
+  if (v !== null && typeof v === 'object') return JSON.stringify(v)
+  return v as TursoValue
+}
+
+/** INSERT a new row. `values` keys are camelCase; column names are derived automatically. */
+export async function insertRow(table: string, values: Record<string, unknown>): Promise<void> {
+  const keys = Object.keys(values)
+  const cols = keys.map(camelToSnake)
+  const sql = `INSERT INTO "${table}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`
+  await query(sql, keys.map((k) => serializeValue(values[k])))
+}
+
+/** UPDATE an existing row by id. `values` keys are camelCase. */
+export async function updateRow(table: string, id: string, values: Record<string, unknown>): Promise<void> {
+  const keys = Object.keys(values)
+  const setClause = keys.map((k) => `"${camelToSnake(k)}" = ?`).join(', ')
+  await query(`UPDATE "${table}" SET ${setClause} WHERE id = ?`, [...keys.map((k) => serializeValue(values[k])), id])
+}
+
+export async function deleteRow(table: string, id: string): Promise<void> {
+  await query(`DELETE FROM "${table}" WHERE id = ?`, [id])
+}
+
+/** Upsert the single row of a singleton table (id fixed to 'singleton'). */
+export async function upsertSingleton(table: string, values: Record<string, unknown>): Promise<void> {
+  const keys = Object.keys(values)
+  const cols = ['id', ...keys.map(camelToSnake)]
+  const updateClause = keys.map((k) => { const c = camelToSnake(k); return `"${c}" = excluded."${c}"` }).join(', ')
+  const sql = `INSERT INTO "${table}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${cols.map(() => '?').join(', ')}) ON CONFLICT(id) DO UPDATE SET ${updateClause}`
+  await query(sql, ['singleton', ...keys.map((k) => serializeValue(values[k]))])
 }

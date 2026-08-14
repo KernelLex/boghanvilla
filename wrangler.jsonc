@@ -8,6 +8,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "kv_namespaces": [
+    {
+      "binding": "IMAGES_KV",
+      "id": "856e86bcbf7a4ed4b8b19d1b4652a3af"
+    }
+  ],
   "routes": [
     {
       "pattern": "bougainvilla.co.in",

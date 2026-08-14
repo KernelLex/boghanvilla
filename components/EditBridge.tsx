@@ -3,16 +3,19 @@
 import { useEffect } from 'react'
 
 // Active only when this page is embedded in an iframe with ?bgEdit=1 (set
-// by the admin app's visual editor). Scans for [data-edit-field] elements,
+// by /admin's visual editor). Scans for [data-edit-field] elements,
 // highlights them on hover, and on click posts the field name/type/current
 // value to the parent window instead of following the click — the parent
 // (admin) opens an edit popover and saves through the normal Server Action.
 // A no-op on every other visit, including this same page loaded normally.
-const ADMIN_ORIGIN = 'https://bougainvilla-admin.netlify.app'
 
 export function EditBridge() {
   useEffect(() => {
     if (window.self === window.top) return
+
+    // The admin editor and this page are the same origin now (admin lives
+    // at /admin on this same site), so postMessage can target it directly.
+    const ADMIN_ORIGIN = window.location.origin
 
     // The query param only needs to be present on the FIRST page load —
     // sessionStorage carries it across ordinary in-iframe navigation (e.g.

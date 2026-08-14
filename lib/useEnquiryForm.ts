@@ -4,9 +4,9 @@ import { useState } from 'react'
 
 export type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
 
-const ENQUIRY_API_URL = process.env.NEXT_PUBLIC_ADMIN_API_URL
-  ? `${process.env.NEXT_PUBLIC_ADMIN_API_URL}/api/enquiries`
-  : 'https://bougainvilla-admin.netlify.app/api/enquiries'
+// Same-origin now that admin lives at /admin on this same site (it used to
+// be a separate Netlify domain, needing a full cross-origin URL here).
+const ENQUIRY_API_URL = '/admin/api/enquiries/'
 
 export function useEnquiryForm(source: string) {
   const [status, setStatus] = useState<FormStatus>('idle')

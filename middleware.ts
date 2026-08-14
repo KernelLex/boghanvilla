@@ -1,7 +1,38 @@
+import NextAuth from 'next-auth'
 import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { authConfig } from './lib/auth.config'
 
-export function middleware(request: NextRequest) {
+const { auth } = NextAuth(authConfig)
+
+export default auth((request) => {
+  // /admin/* auth gate. Checked explicitly here (via `request.auth`, which
+  // the auth() wrapper attaches) rather than through callbacks.authorized —
+  // see the comment in lib/auth.config.ts for why that callback is never
+  // invoked in this wrapped-function middleware form.
+  //
+  // next.config.ts sets trailingSlash: true, so the canonical path here is
+  // "/admin/login/", not "/admin/login" — comparisons and redirect targets
+  // both need the trailing slash, or a redirect to the slash-less form
+  // immediately bounces into another trailing-slash redirect (a loop).
+  const path = request.nextUrl.pathname
+  const isAdminRoute = path.startsWith('/admin')
+  const isPublicAdminRoute =
+    path === '/admin/login/' ||
+    path.startsWith('/admin/api/auth') ||
+    path.startsWith('/admin/api/images') ||
+    path.startsWith('/admin/api/enquiries')
+
+  if (isAdminRoute && !isPublicAdminRoute) {
+    const isLoggedIn = !!request.auth?.user
+    const isLoginPage = path === '/admin/login/'
+    if (!isLoggedIn && !isLoginPage) {
+      return NextResponse.redirect(new URL('/admin/login/', request.nextUrl.origin))
+    }
+    if (isLoggedIn && isLoginPage) {
+      return NextResponse.redirect(new URL('/admin/', request.nextUrl.origin))
+    }
+  }
+
   // www.bougainvilla.co.in is provisioned (wrangler.jsonc routes) so it
   // resolves at all, but bougainvilla.co.in (no www) is the one canonical
   // URL — redirect rather than serving the same content at both, which
@@ -22,8 +53,8 @@ export function middleware(request: NextRequest) {
   }
 
   // Every page reads live content from the database on every request (see
-  // lib/db/client.ts) — there's no incremental/tag cache backend wired up
-  // on this Cloudflare deployment to safely invalidate a CDN-level cache
+  // lib/db/turso-http.ts) — there's no incremental/tag cache backend wired
+  // up on this Cloudflare deployment to safely invalidate a CDN-level cache
   // when that content changes. Next still classifies some of these routes
   // as static at build time (nothing in them reads cookies/headers) and
   // attaches a year-long `s-maxage`, which Cloudflare's edge network holds
@@ -35,7 +66,7 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next()
   response.headers.set('Cache-Control', 'private, no-cache, no-store, max-age=0, must-revalidate')
   return response
-}
+})
 
 export const config = {
   // Only page routes — not static assets under public/ (images, fonts, the
