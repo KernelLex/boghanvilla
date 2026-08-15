@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export function LuxuryStaysPreview() {
   return (
-    <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
+    <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
       <div style={{ maxWidth: '40rem', margin: '0 auto' }}>
         <h2 className="font-display" style={{ fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(1.6rem, 3vw, 2.2rem)', margin: '0 0 0.75rem', color: 'var(--color-ink)' }}>
           Stay Together. Celebrate Longer.

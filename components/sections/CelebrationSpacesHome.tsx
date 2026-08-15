@@ -4,7 +4,7 @@ import { getVenues } from '@/lib/content/venues'
 export async function CelebrationSpacesHome() {
   const venues = await getVenues()
   return (
-    <section style={{ background: 'var(--color-surface)', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)' }}>
+    <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)' }}>
       <div style={{ maxWidth: '84rem', margin: '0 auto' }}>
         <div style={{ textAlign: 'center', maxWidth: '42rem', margin: '0 auto 3rem' }}>
           <h2 className="font-display" style={{ fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(1.8rem, 3.6vw, 2.6rem)', margin: '0 0 0.75rem', color: 'var(--color-ink)' }}>
@@ -25,7 +25,7 @@ export async function CelebrationSpacesHome() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={v.cover} alt={`${v.name} at Bougainvil'La`} style={{ width: '100%', height: 'auto', display: 'block' }} />
                 ) : (
-                  <div style={{ width: '100%', aspectRatio: '4 / 3', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-accent) 140%)' }} />
+                  <div style={{ width: '100%', aspectRatio: '4 / 3', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)' }} />
                 )}
                 <div>
                   <h3 className="font-display" style={{ fontWeight: 500, fontSize: '1.2rem', color: 'var(--color-ink)', margin: 0 }}>{v.name}</h3>

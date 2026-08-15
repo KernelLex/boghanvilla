@@ -30,7 +30,7 @@ export default async function AboutPage() {
       />
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div
             data-edit-field="about:singleton.introParagraphs" data-edit-type="list" data-edit-value={about.introParagraphs.join('\n')}
             style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
@@ -43,7 +43,7 @@ export default async function AboutPage() {
       </Reveal>
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <span style={{
               fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: '0.72rem', letterSpacing: '0.28em',
@@ -70,7 +70,7 @@ export default async function AboutPage() {
       </Reveal>
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface-3)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface-3)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '60rem', margin: '0 auto' }}>
             <span style={{
               display: 'block', textAlign: 'center', fontFamily: 'var(--font-sans)', fontWeight: 500,

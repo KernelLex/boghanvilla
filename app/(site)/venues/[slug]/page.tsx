@@ -69,11 +69,11 @@ export default async function VenueDetailPage({ params }: { params: Promise<{ sl
           ))}
         </div>
       ) : (
-        <div style={{ width: '100%', height: 'clamp(280px, 46vh, 520px)', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-accent) 140%)' }} />
+        <div style={{ width: '100%', height: 'clamp(280px, 46vh, 520px)', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)' }} />
       )}
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div
               data-edit-field={`venue:${venue.id}.description`} data-edit-type="list" data-edit-value={venue.description.join('\n')}
@@ -105,7 +105,7 @@ export default async function VenueDetailPage({ params }: { params: Promise<{ sl
       </Reveal>
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.5rem, 6vh, 3.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2rem, 4.5vh, 2.75rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '84rem', margin: '0 auto', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
             {allVenues.filter((v) => v.slug !== venue.slug).slice(0, 4).map((v) => (
               <Link key={v.slug} href={`/venues/${v.slug}/`} style={{

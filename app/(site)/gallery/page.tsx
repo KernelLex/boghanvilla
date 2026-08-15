@@ -56,7 +56,7 @@ export default async function GalleryPage() {
       {venues.map((v, i) => (
         <section key={v.slug} id={v.slug} style={{
           background: i % 2 === 0 ? 'var(--color-surface)' : 'var(--color-surface-2)',
-          padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)', scrollMarginTop: '4rem',
+          padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)', scrollMarginTop: '4rem',
         }}>
           <div style={{ maxWidth: '84rem', margin: '0 auto' }}>
             <h2 className="font-display" style={{ fontWeight: 500, fontSize: '1.6rem', color: 'var(--color-ink)', margin: '0 0 0.35rem' }}>{v.name}</h2>

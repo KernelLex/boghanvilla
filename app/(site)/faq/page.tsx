@@ -19,7 +19,7 @@ export default async function FAQPage() {
       <PageHeader eyebrow="FAQ" title="Frequently Asked Questions" />
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column' }}>
             {faqs.map((item, i) => (
               <div key={item.id} style={{ padding: '1.75rem 0', borderBottom: i < faqs.length - 1 ? '1px solid var(--color-line)' : 'none' }}>

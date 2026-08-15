@@ -35,7 +35,7 @@ export default async function LuxuryStaysPage() {
       />
 
       <Reveal>
-      <section style={{ background: 'var(--color-surface)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+      <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
         <div style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <p style={{ fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: '1.02rem', lineHeight: 1.8, color: 'var(--color-ink-soft)', margin: 0 }}>
             Some of the most cherished wedding memories happen long after the ceremonies
@@ -88,7 +88,7 @@ export default async function LuxuryStaysPage() {
             borderTop: '1px solid var(--color-line)',
           }}>
             <div style={{
-              maxWidth: '84rem', margin: '0 auto', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)',
+              maxWidth: '84rem', margin: '0 auto', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)',
               display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(2rem, 5vw, 4rem)',
               alignItems: 'center',
             }}>
@@ -103,7 +103,7 @@ export default async function LuxuryStaysPage() {
               ) : (
                 <div style={{
                   order: i % 2 === 0 ? 1 : 0, width: '100%', height: 'clamp(240px, 34vh, 380px)',
-                  background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-accent) 140%)',
+                  background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)',
                 }} />
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

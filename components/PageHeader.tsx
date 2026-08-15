@@ -96,7 +96,7 @@ export function PageHeader({ eyebrow, title, paragraph, meta, image, imagePositi
     return (
       <section style={{
         background: 'var(--color-surface)',
-        padding: 'clamp(7rem, 16vh, 9.5rem) clamp(1.25rem, 5vw, 3rem) clamp(3rem, 7vh, 4.5rem)',
+        padding: 'clamp(6rem, 12vh, 7.5rem) clamp(1.25rem, 5vw, 3rem) clamp(2.25rem, 5vh, 3.25rem)',
       }}>
         {content}
       </section>
@@ -131,7 +131,7 @@ export function PageHeader({ eyebrow, title, paragraph, meta, image, imagePositi
 
       <div style={{
         background: 'var(--color-surface)',
-        padding: 'clamp(2.5rem, 6vh, 4rem) clamp(1.25rem, 5vw, 3rem)',
+        padding: 'clamp(2rem, 4.5vh, 3rem) clamp(1.25rem, 5vw, 3rem)',
       }}>
         {content}
       </div>

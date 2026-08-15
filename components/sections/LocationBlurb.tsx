@@ -3,7 +3,7 @@ import type { HomeContent } from '@/lib/content/home'
 
 export function LocationBlurb({ content }: { content: HomeContent }) {
   return (
-    <section style={{ background: 'var(--color-surface)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
+    <section style={{ background: 'var(--color-surface)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
       <div style={{ maxWidth: '44rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <h2 className="font-display" data-edit-field="home:singleton.locationBlurbHeadline" data-edit-value={content.locationBlurbHeadline} style={{ fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(1.4rem, 2.6vw, 1.9rem)', color: 'var(--color-ink)', margin: 0 }}>
           {content.locationBlurbHeadline}

@@ -29,7 +29,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   return (
     <footer style={{ background: 'var(--color-accent-deep)', color: '#fff', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
       <div style={{
-        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(3.5rem, 8vh, 5.5rem) clamp(1.25rem, 4vw, 2.5rem) clamp(2.5rem, 6vh, 4rem)',
+        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 4vw, 2.5rem) clamp(2rem, 4.5vh, 3rem)',
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '2.5rem 2rem',
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>

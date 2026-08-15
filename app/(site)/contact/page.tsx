@@ -25,7 +25,7 @@ export default async function ContactPage() {
       />
 
       <Reveal>
-      <section style={{ background: 'var(--color-surface)', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)' }}>
+      <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)' }}>
         <div style={{
           maxWidth: '72rem', margin: '0 auto', display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(2.5rem, 6vw, 5rem)',

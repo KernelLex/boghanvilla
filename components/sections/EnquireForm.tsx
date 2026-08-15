@@ -17,7 +17,7 @@ export function EnquireForm() {
   const { status, handleSubmit } = useEnquiryForm('home')
 
   return (
-    <section id="enquire" style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)' }}>
+    <section id="enquire" style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)' }}>
       <div style={{ maxWidth: '52rem', margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <span style={{

@@ -105,7 +105,7 @@ export function Hero({ content }: { content: HomeContent }) {
       {/* Content band — normal document flow below the photo, so it's
           naturally phone-friendly (no fixed-height overlay competing for
           space with the image). */}
-      <div style={{ padding: 'clamp(2.5rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+      <div style={{ padding: 'clamp(2rem, 5vh, 3.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
         <div style={{
           maxWidth: '42rem', margin: '0 auto', textAlign: 'center',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(0.9rem, 2vh, 1.35rem)',

@@ -28,7 +28,7 @@ export default async function VenuesPage() {
       />
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface)', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '84rem', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.75rem' }}>
             {venues.map((v) => (
               <Link key={v.slug} href={`/venues/${v.slug}/`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
@@ -41,7 +41,7 @@ export default async function VenuesPage() {
                       style={{ width: '100%', height: 'auto', display: 'block' }}
                     />
                   ) : (
-                    <div style={{ width: '100%', aspectRatio: '4 / 3', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-accent) 140%)' }} />
+                    <div style={{ width: '100%', aspectRatio: '4 / 3', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)' }} />
                   )}
                   <div>
                     <h2 className="font-display" data-edit-field={`venue:${v.id}.name`} data-edit-value={v.name} style={{ fontWeight: 500, fontSize: '1.2rem', color: 'var(--color-ink)', margin: 0 }}>{v.name}</h2>
@@ -58,7 +58,7 @@ export default async function VenuesPage() {
       </Reveal>
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
+        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
           <div style={{ maxWidth: '40rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <h2 className="font-display" style={{ fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(1.4rem, 2.6vw, 1.9rem)', color: 'var(--color-ink)', margin: 0 }}>
               Looking for a wedding venue in South Bangalore?

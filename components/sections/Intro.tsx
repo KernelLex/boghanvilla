@@ -3,7 +3,7 @@ import type { HomeContent } from '@/lib/content/home'
 export function Intro({ content }: { content: HomeContent }) {
   return (
     <section style={{
-      padding: 'clamp(4rem, 9vh, 6rem) clamp(1.25rem, 5vw, 3rem)',
+      padding: 'clamp(2.75rem, 6vh, 4.25rem) clamp(1.25rem, 5vw, 3rem)',
       background: 'var(--color-surface)', textAlign: 'center',
     }}>
       <div style={{ maxWidth: '48rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>

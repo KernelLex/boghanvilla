@@ -26,7 +26,7 @@ export async function WhyBougainvilla({ content }: { content: HomeContent }) {
   return (
     <section style={{ background: 'var(--color-surface)', borderTop: '1px solid var(--color-line)' }}>
       <div style={{
-        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem) 0',
+        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem) 0',
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'clamp(2.5rem, 6vw, 4.5rem)',
         alignItems: 'center',
       }}>
@@ -53,12 +53,12 @@ export async function WhyBougainvilla({ content }: { content: HomeContent }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="A guest suite at Bougainvil'La" style={{ width: '100%', height: 'auto', display: 'block' }} />
         ) : (
-          <div style={{ width: '100%', aspectRatio: '4 / 5', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-accent) 140%)' }} />
+          <div style={{ width: '100%', aspectRatio: '4 / 5', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)' }} />
         )}
       </div>
 
       <div style={{
-        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)',
+        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)',
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '2.5rem 4rem',
       }}>
         <BulletList

@@ -6,7 +6,7 @@ export function SignatureExperiences({ content }: { content: HomeContent }) {
   return (
     <section style={{ background: 'var(--color-surface-3)', borderTop: '1px solid var(--color-line)' }}>
       <div style={{
-        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(3.5rem, 8vh, 6rem) clamp(1.25rem, 5vw, 3rem)',
+        maxWidth: '84rem', margin: '0 auto', padding: 'clamp(2.5rem, 5.5vh, 4rem) clamp(1.25rem, 5vw, 3rem)',
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'clamp(2.5rem, 6vw, 4.5rem)',
         alignItems: 'start',
       }}>

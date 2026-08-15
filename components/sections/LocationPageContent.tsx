@@ -23,7 +23,7 @@ export async function LocationPageContent({ page }: { page: LocationPageDoc }) {
       <PageHeader eyebrow={page.subheading} title={page.h1} image={HEADER_IMAGE} imagePosition="center 40%" />
 
       <Reveal>
-        <section style={{ background: 'var(--color-surface)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+        <section style={{ background: 'var(--color-surface)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
           <div style={{ maxWidth: '52rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <RichContent blocks={page.blocks} />
 
@@ -42,7 +42,7 @@ export async function LocationPageContent({ page }: { page: LocationPageDoc }) {
 
       {page.isPillar && (
         <Reveal>
-          <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+          <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
             <div style={{ maxWidth: '60rem', margin: '0 auto' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                 {localities.map((l) => (
@@ -65,7 +65,7 @@ export async function LocationPageContent({ page }: { page: LocationPageDoc }) {
       )}
 
       {!page.isPillar && (
-        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.5rem, 6vh, 3.5rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
+        <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2rem, 4.5vh, 2.75rem) clamp(1.25rem, 5vw, 3rem)', textAlign: 'center' }}>
           <Link href="/luxury-wedding-venue-south-bangalore/" style={{
             fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: '0.78rem', letterSpacing: '0.14em',
             textTransform: 'uppercase', color: 'var(--color-accent-deep)', textDecoration: 'none',

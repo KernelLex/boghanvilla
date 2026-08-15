@@ -2,7 +2,7 @@ import type { HomeContent } from '@/lib/content/home'
 
 export function Highlights({ content }: { content: HomeContent }) {
   return (
-    <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(3rem, 7vh, 4.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
+    <section style={{ background: 'var(--color-surface-2)', borderTop: '1px solid var(--color-line)', padding: 'clamp(2.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 3rem)' }}>
       <div style={{ maxWidth: '60rem', margin: '0 auto' }}>
         <span style={{
           display: 'block', textAlign: 'center', fontFamily: 'var(--font-sans)', fontWeight: 500,
