@@ -48,6 +48,21 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           <span style={labelStyle}>Contact</span>
+          {/* settings.mapsUrl is a maps.app.goo.gl short link — great for
+              "open in Google Maps" but Google's redirect chain refuses to
+              load inside an iframe. The embed below queries by address
+              instead (no API key needed for this basic form); the short
+              link is still what clicking through or "Get Directions" opens. */}
+          <a
+            href={settings.mapsUrl} target="_blank" rel="noopener noreferrer"
+            style={{ display: 'block', borderRadius: '4px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.2)', lineHeight: 0 }}
+          >
+            <iframe
+              src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`}
+              width="100%" height="150" title="Map to Bougainvil'La"
+              loading="lazy" style={{ display: 'block', border: 0, pointerEvents: 'none' }}
+            />
+          </a>
           <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer" className="footer-link" style={{ ...linkStyle, lineHeight: 1.6 }}>{settings.address}</a>
           <a href={telHref} className="footer-link" style={linkStyle}>{settings.phone}</a>
           <a href={`mailto:${settings.email}`} className="footer-link" style={linkStyle}>{settings.email}</a>

@@ -71,14 +71,14 @@ export function Hero({ content }: { content: HomeContent }) {
             against whatever tone happens to be behind it, not a heavy scrim. */}
         <div style={{
           position: 'absolute', inset: 0,
-          background: 'linear-gradient(to top, rgba(0,0,0,0.32), transparent 40%)',
+          background: 'linear-gradient(to top, rgba(0,0,0,0.18), transparent 32%)',
         }} />
         {/* Fades toward the page's own background color right at the very
             bottom edge, so the photo dissolves into the content band below
             instead of ending in a hard cut. */}
         <div style={{
           position: 'absolute', inset: 0,
-          background: 'linear-gradient(to bottom, transparent 88%, var(--color-surface) 100%)',
+          background: 'linear-gradient(to bottom, transparent 93%, var(--color-surface) 100%)',
         }} />
 
         <div style={{

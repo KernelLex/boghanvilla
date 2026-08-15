@@ -14,13 +14,16 @@ export default async function LuxuryStaysPage() {
   const rooms = await getRoomTypes()
   // The Groom's Suite four-poster bed — richer color story than the Bridal
   // Suite's mostly-white bedding (warm wood tones, a glimpse of the hand-
-  // painted peacock mural, golden curtains), so the wide crop below reads
-  // as a fuller room shot rather than a close-up of plain sheets.
-  // Every room photo is portrait (no landscape ones exist), so PageHeader's
-  // wide banner crops it via object-fit: cover — no stretching, just a
-  // horizontal slice. 55% keeps that crop centered on the headboard/pillows
-  // while still catching the mural and curtain at the edges.
-  const headerImage = '/images/rooms/grooms-suite/001.webp'
+  // painted peacock mural, golden curtains). Every room photo is portrait
+  // (no landscape ones exist) and relying on object-fit: cover's live crop
+  // of the full portrait source kept landing awkwardly (lots of blank
+  // ceiling), so this is a hand-picked 2000x769 landscape crop of the same
+  // photo instead — full canopy frame, headboard, pillows, and window all
+  // actually composed together, not just whatever a percentage-based
+  // position happened to catch. Re-derive with the same crop rectangle
+  // (left 0, top 950, 2000x769) from the source if a different pick is
+  // ever needed: public/images/rooms/grooms-suite/001.webp.
+  const headerImage = '/images/rooms/grooms-suite/001-banner.webp'
 
   return (
     <main>
@@ -29,7 +32,6 @@ export default async function LuxuryStaysPage() {
         eyebrow="Luxury Stays"
         title="Stay Together. Celebrate Longer."
         image={headerImage}
-        imagePosition="center 55%"
       />
 
       <Reveal>

@@ -125,7 +125,7 @@ export function PageHeader({ eyebrow, title, paragraph, meta, image, imagePositi
             band below instead of ending in a hard, high-contrast cut. */}
         <div style={{
           position: 'absolute', inset: 0,
-          background: 'linear-gradient(to bottom, transparent 85%, var(--color-surface) 100%)',
+          background: 'linear-gradient(to bottom, transparent 92%, var(--color-surface) 100%)',
         }} />
       </div>
 
