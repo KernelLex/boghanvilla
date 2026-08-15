@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import Link from 'next/link'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { HomeContent } from '@/lib/content/home'
@@ -25,18 +24,6 @@ function GoldRule({ width = '2.5rem' }: { width?: string }) {
   return <span style={{ display: 'inline-block', width, height: '1px', background: 'var(--color-gold-deep)' }} />
 }
 
-const primaryBtn: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: '0.78rem', letterSpacing: '0.16em',
-  textTransform: 'uppercase', color: '#fff', background: 'var(--color-accent-deep)',
-  textDecoration: 'none', padding: '1rem 2rem', textAlign: 'center',
-}
-
-const secondaryBtn: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: '0.78rem', letterSpacing: '0.16em',
-  textTransform: 'uppercase', color: 'var(--color-ink)', background: 'var(--color-surface)',
-  textDecoration: 'none', padding: '1rem 2rem', textAlign: 'center', border: '1px solid var(--color-line)',
-}
-
 export function Hero({ content }: { content: HomeContent }) {
   const rootRef = useRef<HTMLElement>(null)
   const imgRef = useRef<HTMLDivElement>(null)
@@ -52,7 +39,6 @@ export function Hero({ content }: { content: HomeContent }) {
         .from('.hero-headline', { opacity: 0, y: 24, duration: reduce ? 0 : 0.9 }, '-=0.45')
         .from('.hero-paragraph', { opacity: 0, y: 16, duration: reduce ? 0 : 0.8 }, '-=0.55')
         .from('.hero-feature', { opacity: 0, y: 12, duration: reduce ? 0 : 0.7 }, '-=0.5')
-        .from('.hero-buttons', { opacity: 0, y: 12, duration: reduce ? 0 : 0.7 }, '-=0.5')
 
       if (!reduce) {
         gsap.to(imgRef.current, {
@@ -155,15 +141,6 @@ export function Hero({ content }: { content: HomeContent }) {
             }}>
               {content.heroFeatureLine}
             </span>
-          </div>
-
-          <div className="hero-buttons" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.9rem', marginTop: '0.35rem' }}>
-            <Link href="/#enquire" className="btn-press" style={primaryBtn}>
-              Book a Venue Tour
-            </Link>
-            <Link href="/venues/" className="btn-press" style={secondaryBtn}>
-              Explore Venues
-            </Link>
           </div>
         </div>
       </div>

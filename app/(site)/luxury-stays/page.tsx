@@ -12,12 +12,14 @@ export const metadata: Metadata = {
 
 export default async function LuxuryStaysPage() {
   const rooms = await getRoomTypes()
-  // Landscape shot — every room photo is portrait (no landscape room shots
-  // exist). The tall pillars/archways in the venue's architectural shots
-  // looked stretched/oddly cropped in this wide, short banner; this one has
-  // a wider, lower composition (lawn + sky, not tall verticals) that holds
-  // up much better to an aggressive horizontal crop.
-  const headerImage = '/images/brand/hero/ceremony-lawn-daylight.webp'
+  // The Bridal Suite's four-poster bed — the single most "luxury stay"
+  // frame among the real room photos (checked all of them: this beats the
+  // bathroom and hallway/mural shots for a page actually about the rooms).
+  // Every room photo is portrait (no landscape ones exist), so PageHeader's
+  // wide banner crops it via object-fit: cover — no stretching, just a
+  // horizontal slice. 62% keeps that crop centered on the headboard/pillows
+  // instead of drifting into ceiling fan (top) or floor rug (bottom).
+  const headerImage = '/images/rooms/bridal-suite/003.webp'
 
   return (
     <main>
@@ -26,6 +28,7 @@ export default async function LuxuryStaysPage() {
         eyebrow="Luxury Stays"
         title="Stay Together. Celebrate Longer."
         image={headerImage}
+        imagePosition="center 62%"
       />
 
       <Reveal>
