@@ -6,7 +6,7 @@ import { getBlogPosts } from '@/lib/content/blog'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bougainvilla.co.in'
 
 const STATIC_ROUTES = [
-  '', 'about', 'venues', 'luxury-stays', 'gallery', 'blog', 'testimonials', 'faq', 'contact',
+  '', 'about', 'venues', 'luxury-stays', 'gallery', 'blog', 'faq', 'contact',
   'luxury-wedding-venue-south-bangalore',
 ]
 

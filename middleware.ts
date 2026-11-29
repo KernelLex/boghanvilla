@@ -4,6 +4,13 @@ import { authConfig } from './lib/auth.config'
 
 const { auth } = NextAuth(authConfig)
 
+// Removed page -> where its old URL now goes. Keys use the trailing-slash
+// form, since next.config.ts (trailingSlash: true) normalizes to it before
+// this middleware sees the request.
+const RETIRED_PAGES: Record<string, string> = {
+  '/testimonials/': '/',
+}
+
 export default auth((request) => {
   // /admin/* auth gate. Checked explicitly here (via `request.auth`, which
   // the auth() wrapper attaches) rather than through callbacks.authorized —
@@ -50,6 +57,15 @@ export default auth((request) => {
     url.protocol = 'https'
     url.host = 'bougainvilla.co.in'
     return NextResponse.redirect(url, 308)
+  }
+
+  // Pages that were taken off the site. Search results and old shared links
+  // still point at them, so send those visitors somewhere live instead of a
+  // 404. Done here rather than in next.config.ts redirects() for the same
+  // OpenNext reason as the www redirect above.
+  const retiredTo = RETIRED_PAGES[path]
+  if (retiredTo) {
+    return NextResponse.redirect(new URL(retiredTo, request.nextUrl.origin), 308)
   }
 
   // Every page reads live content from the database on every request (see
