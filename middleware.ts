@@ -1,3 +1,8 @@
+// Stays `middleware.ts`, despite Next 16's build warning to rename it `proxy.ts`. A
+// proxy always runs on the Node.js runtime, and @opennextjs/cloudflare supports only
+// edge middleware on Workers: Node.js middleware is "experimental ... not officially
+// maintained" there. Next 16 still runs middleware.ts on the edge runtime; revisit
+// when the adapter supports proxy.
 import NextAuth from 'next-auth'
 import { NextResponse } from 'next/server'
 import { authConfig } from './lib/auth.config'

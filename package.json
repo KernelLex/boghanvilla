@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
+    "start": "next start",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
@@ -18,14 +17,14 @@
     "bcryptjs": "^2.4.3",
     "gsap": "^3.12.5",
     "lenis": "^1.1.14",
-    "next": "^15.3.3",
+    "next": "^16.5.1",
     "next-auth": "5.0.0-beta.32",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "styled-components": "^6.5.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.2",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
@@ -35,7 +34,7 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5",
-    "wrangler": "^4.120.1"
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "postcss": "^8.5.23",

@@ -1,11 +1,11 @@
 # Bougainvil'La
 
 Marketing site for Bougainvil'La, a luxury destination wedding venue in South Bangalore.
-Next.js 15 (App Router), fully static content — no CMS backend.
+Next.js 16 (App Router), fully static content — no CMS backend.
 
 ## Stack
 
-- **Next.js 15** — App Router, deployed as a Cloudflare Worker via `@opennextjs/cloudflare`
+- **Next.js 16** — App Router, deployed as a Cloudflare Worker via `@opennextjs/cloudflare`
 - **GSAP + Lenis** — scroll-driven motion, smooth scroll
 - Deployed on **Cloudflare Workers** at `bougainvilla.co.in`
 
