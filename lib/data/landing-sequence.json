@@ -1,5 +1,6 @@
 {
-  "frameCount": 203,
+  "frameCount": 338,
+  "keyEvery": 2,
   "wide": { "width": 1920, "height": 1080 },
   "tall": { "width": 608, "height": 1080 }
 }

@@ -28,10 +28,19 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$PROJECT_DIR/public/images/landing"
 MANIFEST="$PROJECT_DIR/lib/data/landing-sequence.json"
 
-# Keep every STEP-th source frame. 5 turns the 30 fps, 33.8 s master into 203 frames:
-# the whole shot, close enough together that blending neighbours (lib/frameSequence.ts)
-# reads as motion blur rather than a double image, for ~15 MB (desktop) / ~7.5 MB (phone).
-STEP=5
+# Keep every STEP-th source frame. 3 turns the 30 fps, 33.8 s master into 338 frames
+# (10 per second of footage): the whole shot, close enough together that blending
+# neighbours (lib/frameSequence.ts) reads as motion rather than a cross-dissolve.
+STEP=3
+# Two qualities. Every KEY_EVERY-th frame (and the last) is a full-quality "key" frame;
+# the ones between are encoded lighter (~35% smaller). In-betweens are only ever on
+# screen mid-scroll, blended with their neighbours — the player settles on a key frame
+# whenever scrolling stops — so their softness never shows, and the density costs
+# ~20 MB (desktop) / ~10 MB (phone) instead of ~25 / ~12.5 at full quality throughout.
+KEY_EVERY=2
+WIDE_CRF_KEY=32;  WIDE_CRF_BETWEEN=38
+# The tall set is shown ~2x upscaled on phones, so it gets slightly lower CRFs.
+TALL_CRF_KEY=30;  TALL_CRF_BETWEEN=35
 # 9:16 centre crop of the 1080-high master, for portrait phones. A phone's viewport is
 # narrower than 9:16, so this crop holds every pixel the phone would show from the
 # full frame anyway, at under a third of the bytes.
@@ -49,7 +58,7 @@ JOBS=4             # parallel encodes; SVT-AV1 is multi-threaded within each one
 WORK="$(mktemp -d)"
 trap 'rm -rf -- "${WORK:?}"' EXIT
 
-echo "[1/4] Grading and sampling every ${STEP}th frame..."
+echo "[1/4] Grading, keeping 1 frame in ${STEP}..."
 ffmpeg -v error -y -i "$SRC" -vf "$GRADE,select='not(mod(n\,$STEP))'" -fps_mode vfr "$WORK/m_%03d.png"
 COUNT=$(find "$WORK" -name 'm_*.png' | wc -l | tr -d ' ')
 echo "      $COUNT frames"
@@ -57,21 +66,25 @@ echo "      $COUNT frames"
 mkdir -p "$OUT/wide" "$OUT/tall"
 rm -f -- "${OUT:?}"/wide/*.avif "${OUT:?}"/wide/*.webp "${OUT:?}"/tall/*.avif "${OUT:?}"/tall/*.webp
 
-# One frame -> its wide and tall AVIF. $1 = master PNG, $2 = output dir, $3 = crop width.
+# One frame -> its wide and tall AVIF, at key or in-between quality.
 encode_frame() {
-  local png=$1 out=$2 tall_w=$3
+  local png=$1
   local name; name="$(basename "$png" .png)"; name="${name#m_}"
+  local index=$((10#$name - 1)) wide_crf=$WIDE_CRF_BETWEEN tall_crf=$TALL_CRF_BETWEEN
+  if (( index % KEY_EVERY == 0 || index == COUNT - 1 )); then
+    wide_crf=$WIDE_CRF_KEY; tall_crf=$TALL_CRF_KEY
+  fi
   ffmpeg -v error -y -i "$png" -vf "format=yuv420p" \
-    -c:v libsvtav1 -preset 4 -crf 32 "$out/wide/$name.avif"
-  # The tall set is shown ~2x upscaled on phones, so it gets a slightly lower CRF.
-  ffmpeg -v error -y -i "$png" -vf "crop=$tall_w:1080,format=yuv420p" \
-    -c:v libsvtav1 -preset 4 -crf 30 "$out/tall/$name.avif"
+    -c:v libsvtav1 -preset 4 -crf "$wide_crf" "$OUT/wide/$name.avif"
+  ffmpeg -v error -y -i "$png" -vf "crop=$TALL_W:1080,format=yuv420p" \
+    -c:v libsvtav1 -preset 4 -crf "$tall_crf" "$OUT/tall/$name.avif"
 }
 export -f encode_frame
+export OUT TALL_W COUNT KEY_EVERY WIDE_CRF_KEY WIDE_CRF_BETWEEN TALL_CRF_KEY TALL_CRF_BETWEEN
 
 echo "[2/4] Encoding AVIF frames (wide + tall)..."
 find "$WORK" -name 'm_*.png' -print0 | sort -z |
-  xargs -0 -P "$JOBS" -I{} bash -c 'encode_frame "$1" "$2" "$3"' _ {} "$OUT" "$TALL_W"
+  xargs -0 -P "$JOBS" -I{} bash -c 'encode_frame "$1"' _ {}
 
 echo "[3/4] Posters (first frame, higher quality, AVIF + WebP fallback)..."
 FIRST="$WORK/m_001.png"
@@ -84,6 +97,7 @@ echo "[4/4] Writing $MANIFEST..."
 cat > "$MANIFEST" <<JSON
 {
   "frameCount": $COUNT,
+  "keyEvery": $KEY_EVERY,
   "wide": { "width": 1920, "height": 1080 },
   "tall": { "width": $TALL_W, "height": 1080 }
 }

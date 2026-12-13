@@ -50,7 +50,7 @@ export function Hero({ content }: { content: HomeContent }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
     // Reduced motion: the camera flying is exactly the kind of large motion it asks to
-    // avoid. Save-Data: ~8-15 MB of frames is what it asks to avoid. Both keep the
+    // avoid. Save-Data: ~10-20 MB of frames is what it asks to avoid. Both keep the
     // poster, with the same copy over it.
     setScrub(!reduce && !saveData)
 
@@ -71,6 +71,7 @@ export function Hero({ content }: { content: HomeContent }) {
     const player = createFrameSequence({
       canvas,
       frameCount: sequence.frameCount,
+      keyEvery: sequence.keyEvery,
       frameWidth: width,
       frameHeight: height,
       frameUrl: (i) => `${BASE}/${variant}/${frameName(i)}.avif`,

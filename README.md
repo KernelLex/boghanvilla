@@ -53,7 +53,7 @@ originals (handles HEIC correctly via `pillow-heif`) into `public/images/`;
 ## Landing video
 
 The home page opens on a drone shot of the floating mandap that plays as you scroll
-(`components/sections/Hero.tsx`). It isn't a `<video>`: it's 203 AVIF stills drawn to a canvas
+(`components/sections/Hero.tsx`). It isn't a `<video>`: it's 338 AVIF stills drawn to a canvas
 (`lib/frameSequence.ts`), which scrubs smoothly in every browser, where seeking a video on
 scroll stutters. To swap in a new shot, keep the master with the rest of the source
 photography (it's too large for git) and run:
