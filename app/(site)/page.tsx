@@ -1,5 +1,4 @@
 import { Hero } from '@/components/sections/Hero'
-import { Intro } from '@/components/sections/Intro'
 import { FounderTeaser } from '@/components/sections/FounderTeaser'
 import { Highlights } from '@/components/sections/Highlights'
 import { CelebrationSpacesHome } from '@/components/sections/CelebrationSpacesHome'
@@ -18,8 +17,8 @@ export default async function Home() {
   return (
     <main>
       <EditBridge />
+      {/* The landing video, carrying the hero and intro copy over it. */}
       <Hero content={home} />
-      <Reveal><Intro content={home} /></Reveal>
       <Reveal><FounderTeaser content={home} /></Reveal>
       <Reveal><Highlights content={home} /></Reveal>
       <Reveal><CelebrationSpacesHome /></Reveal>

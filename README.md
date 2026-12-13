@@ -49,3 +49,20 @@ Source photography lives outside this repo. `scripts/prepare-images.py` converts
 originals (handles HEIC correctly via `pillow-heif`) into `public/images/`;
 `scripts/filter-image-quality.py` regenerates `lib/data/gallery-manifest.json`, which
 `lib/content/venues.ts` reads to build each venue's full gallery.
+
+## Landing video
+
+The home page opens on a drone shot of the floating mandap that plays as you scroll
+(`components/sections/Hero.tsx`). It isn't a `<video>`: it's 203 AVIF stills drawn to a canvas
+(`lib/frameSequence.ts`), which scrubs smoothly in every browser, where seeking a video on
+scroll stutters. To swap in a new shot, keep the master with the rest of the source
+photography (it's too large for git) and run:
+
+```bash
+scripts/extract-frames.sh /path/to/master.mp4
+```
+
+That grades the footage, writes the frames to `public/images/landing/` (a 1920px set, plus a
+lighter portrait crop for phones) and updates `lib/data/landing-sequence.json`. Needs ffmpeg
+with `libsvtav1` and `libwebp`. Visitors with reduced motion or Save-Data on, or a browser
+without AVIF, get the first frame as a still with the same copy over it.

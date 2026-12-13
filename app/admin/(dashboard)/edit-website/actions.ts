@@ -14,7 +14,7 @@ const TABLES: Record<string, { table: string; revalidate: string; fields: Record
   home: {
     table: 'home_content', revalidate: '/',
     fields: {
-      heroSubtitleLeft: 'text', heroSubtitleRight: 'text', heroHeadline: 'text', heroParagraph: 'text', heroFeatureLine: 'text',
+      heroSubtitleLeft: 'text', heroSubtitleRight: 'text', heroEyebrow: 'text', heroHeadline: 'text', heroParagraph: 'text', heroFeatureLine: 'text',
       introHeadline: 'text', introParagraph: 'text',
       founderEyebrow: 'text', founderParagraphs: 'list', founderQuote: 'text', founderImage: 'image',
       highlights: 'list',

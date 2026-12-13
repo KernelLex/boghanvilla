@@ -1,149 +1,374 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { HomeContent } from '@/lib/content/home'
+import sequence from '@/lib/data/landing-sequence.json'
+import { createFrameSequence } from '@/lib/frameSequence'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// --ease-arch (cubic-bezier(0.16,1,0.3,1)) and --ease-film
-// (cubic-bezier(0.77,0,0.175,1)) are the standard "easeOutExpo"/
-// "easeInOutExpo" curves — GSAP's own expo eases are the same shape,
-// used here since GSAP's free core has no CSS-custom-property ease input.
+// The home page's landing: the drone shot over the floating mandap, scrubbed by scroll,
+// with the opening copy scrolling over it in three moments —
+//   1. wordmark            over the lit mandap, close up
+//   2. "The Venue"          as the camera orbits and pulls back
+//   3. the intro            as it rises over the arches
+// — then the misty finale plays out under nothing but a fade into the next section.
+//
+// How fast the video plays per pixel of scroll comes from the section's length, which
+// is set by the moments in it (CSS below: .landing-moment heights + the gaps + tail).
+// Add or remove a moment and the video re-times itself to the new length; nothing in
+// the JS needs to change.
+//
+// Frames are built by scripts/extract-frames.sh; lib/frameSequence.ts draws them.
 
-// Landscape shot for desktop — fills a wide full-bleed band with no
-// cropping workarounds needed, unlike a portrait source.
-const HERO_IMAGE = '/images/brand/hero/jaipur-mandap-golden-hour.webp'
-// Portrait shot for narrow screens — the landscape image above loses most
-// of its impact when cover-cropped down to a phone's aspect ratio; this one
-// was shot portrait, so it survives that crop instead.
-const HERO_IMAGE_MOBILE = '/images/brand/hero/floating-mandap-daylight.webp'
+const BASE = '/images/landing'
+type Variant = 'wide' | 'tall'
 
-function GoldRule({ width = '2.5rem' }: { width?: string }) {
-  return <span style={{ display: 'inline-block', width, height: '1px', background: 'var(--color-gold-deep)' }} />
+// A portrait screen at least as narrow as the tall set's 9:16 crop gets the tall set:
+// that crop already holds every pixel such a screen would show of the full frame, at a
+// third of the bytes. The same query picks the poster in CSS and the frames in JS, so
+// the poster and the canvas over it always match.
+const TALL_QUERY = `(max-aspect-ratio: ${sequence.tall.width}/${sequence.tall.height})`
+
+const frameName = (index: number) => String(index + 1).padStart(3, '0')
+
+function Rule() {
+  return <span aria-hidden className="landing-rule" />
 }
 
 export function Hero({ content }: { content: HomeContent }) {
-  const rootRef = useRef<HTMLElement>(null)
-  const imgRef = useRef<HTMLDivElement>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [variant, setVariant] = useState<Variant | null>(null)
+  const [scrub, setScrub] = useState(false)
+  const [ready, setReady] = useState(false)
 
+  // Decide once whether to scrub at all, and track which frame set fits the screen.
   useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
+    // Reduced motion: the camera flying is exactly the kind of large motion it asks to
+    // avoid. Save-Data: ~8-15 MB of frames is what it asks to avoid. Both keep the
+    // poster, with the same copy over it.
+    setScrub(!reduce && !saveData)
+
+    const tall = window.matchMedia(TALL_QUERY)
+    const pick = () => setVariant(tall.matches ? 'tall' : 'wide')
+    pick()
+    tall.addEventListener('change', pick)
+    return () => tall.removeEventListener('change', pick)
+  }, [])
+
+  // The scrub itself: scroll position across the section -> frame on the canvas.
+  useEffect(() => {
+    const section = sectionRef.current
+    const canvas = canvasRef.current
+    if (!scrub || !variant || !section || !canvas) return
+
+    const { width, height } = sequence[variant]
+    const player = createFrameSequence({
+      canvas,
+      frameCount: sequence.frameCount,
+      frameWidth: width,
+      frameHeight: height,
+      frameUrl: (i) => `${BASE}/${variant}/${frameName(i)}.avif`,
+      onReady: () => setReady(true),
+      onUnsupported: () => { setReady(false); setScrub(false) },
+    })
+
+    const playhead = { frame: 0 }
+    const tween = gsap.to(playhead, {
+      frame: sequence.frameCount - 1,
+      ease: 'none',
+      // The sticky stage is pinned for exactly this range, so the video runs start to
+      // end while it's on screen. No scrub lag here: the player eases the playhead
+      // itself (and blends between frames), so a lag on top would only add drag.
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
+      onUpdate: () => player.seek(playhead.frame),
+    })
+    player.seek(playhead.frame)
+
+    return () => {
+      tween.scrollTrigger?.kill()
+      tween.kill()
+      player.destroy()
+      setReady(false)
+    }
+  }, [scrub, variant])
+
+  // Copy: the wordmark settles in on load, and each moment fades as it crosses the
+  // screen, so text never sits at full strength under the nav or half off-screen.
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-      tl.from(imgRef.current, { opacity: 0, scale: reduce ? 1 : 1.06, duration: reduce ? 0 : 1.6, ease: 'power2.out' })
-        .from('.hero-wordmark', { opacity: 0, y: 20, duration: reduce ? 0 : 0.9 }, reduce ? 0 : 0.4)
-        .from('.hero-eyebrow', { opacity: 0, y: 14, duration: reduce ? 0 : 0.7 }, '-=0.3')
-        .from('.hero-headline', { opacity: 0, y: 24, duration: reduce ? 0 : 0.9 }, '-=0.45')
-        .from('.hero-paragraph', { opacity: 0, y: 16, duration: reduce ? 0 : 0.8 }, '-=0.55')
-        .from('.hero-feature', { opacity: 0, y: 12, duration: reduce ? 0 : 0.7 }, '-=0.5')
+      // Ivory rises from the bottom over the last half-screen of the video, so the
+      // landing hands over to the next section instead of ending in a hard edge.
+      gsap.fromTo('.landing-curtain', { opacity: 0 }, {
+        opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: section, start: 'bottom 150%', end: 'bottom bottom', scrub: true },
+      })
 
-      if (!reduce) {
-        gsap.to(imgRef.current, {
-          yPercent: 7,
-          ease: 'none',
-          scrollTrigger: { trigger: rootRef.current, start: 'top top', end: 'bottom top', scrub: true },
+      if (reduce) return
+
+      // Load animation on the inner elements, scroll fade on their containers: two
+      // tweens on one element's opacity would each overwrite the other's start value.
+      gsap.timeline({ defaults: { ease: 'expo.out' } })
+        .from('.landing-eyebrow', { opacity: 0, y: 14, duration: 0.9 }, 0.35)
+        .from('.landing-wordmark', { opacity: 0, y: 28, duration: 1.2 }, 0.45)
+        .from('.landing-cue > *', { opacity: 0, duration: 1 }, 1.1)
+
+      gsap.to('.landing-moment--open .landing-copy, .landing-cue', {
+        opacity: 0, y: -40, ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${window.innerHeight * 0.45}`, scrub: true },
+      })
+
+      // Entrance on the inner wrapper, exit on the outer, each pinned to screen positions
+      // rather than to a share of the copy's travel — so tall copy (the intro, on a
+      // phone) is gone by the time it reaches the nav, however tall it wraps.
+      gsap.utils.toArray<HTMLElement>('.landing-moment--venue .landing-copy, .landing-moment--intro .landing-copy').forEach((copy) => {
+        gsap.fromTo(copy.querySelector('.landing-copy-inner'), { opacity: 0, y: 56 }, {
+          opacity: 1, y: 0, ease: 'power1.out',
+          scrollTrigger: { trigger: copy, start: 'top 92%', end: 'top 55%', scrub: true },
         })
-      }
-    }, rootRef)
+        gsap.to(copy, {
+          opacity: 0, y: -40, ease: 'power1.in',
+          scrollTrigger: { trigger: copy, start: 'bottom 58%', end: 'bottom 18%', scrub: true },
+        })
+      })
+    }, section)
 
     return () => ctx.revert()
   }, [])
 
   return (
-    <section ref={rootRef} style={{ background: 'var(--color-surface)' }}>
-      {/* Image band — full-bleed photo, nothing overlapping it except the
-          brand wordmark itself and the subtle gradient that keeps it
-          legible. All the descriptive copy lives below, in-flow, not
-          floating on top of the photo. */}
-      <div style={{ position: 'relative', height: 'clamp(26rem, 88vh, 46rem)', overflow: 'hidden' }}>
-        <div
-          ref={imgRef}
-          className="hero-bg"
-          style={{
-            position: 'absolute', inset: '-7% 0', backgroundImage: `url(${HERO_IMAGE})`,
-            backgroundSize: 'cover', backgroundPosition: 'center 38%',
-          }}
-        />
-        {/* Very subtle gradient — only there so the wordmark stays legible
-            against whatever tone happens to be behind it, not a heavy scrim. */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(to top, rgba(0,0,0,0.18), transparent 32%)',
-        }} />
-        {/* Fades toward the page's own background color right at the very
-            bottom edge, so the photo dissolves into the content band below
-            instead of ending in a hard cut. */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(to bottom, transparent 93%, var(--color-surface) 100%)',
-        }} />
-
-        <div style={{
-          position: 'absolute', right: 0, bottom: 0, left: 0, zIndex: 2,
-          padding: 'clamp(1.25rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 3.5rem) clamp(1.5rem, 5vh, 2.75rem)',
-          display: 'flex', justifyContent: 'flex-end',
-        }}>
-          <span className="hero-wordmark font-display" style={{
-            fontStyle: 'italic', fontWeight: 500, color: '#fff', lineHeight: 1,
-            fontSize: 'clamp(2.75rem, 11vw, 7.5rem)', textShadow: '0 4px 28px rgba(0,0,0,0.4)',
-            textAlign: 'right',
-          }}>
-            Bougainvil&rsquo;La
-          </span>
+    <section ref={sectionRef} className="landing" aria-label="Welcome to Bougainvil'La">
+      <div className="landing-track">
+        <div className="landing-stage">
+          <picture>
+            <source media={TALL_QUERY} type="image/avif" srcSet={`${BASE}/tall/poster.avif`} />
+            <source media={TALL_QUERY} type="image/webp" srcSet={`${BASE}/tall/poster.webp`} />
+            <source type="image/avif" srcSet={`${BASE}/wide/poster.avif`} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="landing-poster"
+              src={`${BASE}/wide/poster.webp`}
+              alt="Aerial view of the floating mandap at Bougainvil'La, lit in its pool"
+              width={sequence.wide.width}
+              height={sequence.wide.height}
+              fetchPriority="high"
+            />
+          </picture>
+          <canvas ref={canvasRef} className="landing-canvas" data-ready={ready && scrub} aria-hidden />
+          <div className="landing-shade" aria-hidden />
+          <div className="landing-curtain" aria-hidden />
         </div>
-
-        <style>{`
-          @media (max-width: 640px) {
-            .hero-bg { background-image: url(${HERO_IMAGE_MOBILE}) !important; background-position: center 22% !important; }
-          }
-        `}</style>
       </div>
 
-      {/* Content band — normal document flow below the photo, so it's
-          naturally phone-friendly (no fixed-height overlay competing for
-          space with the image). */}
-      <div style={{ padding: 'clamp(2rem, 5vh, 3.5rem) clamp(1.25rem, 5vw, 3rem)' }}>
-        <div style={{
-          maxWidth: '42rem', margin: '0 auto', textAlign: 'center',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(0.9rem, 2vh, 1.35rem)',
-        }}>
-          <span className="hero-eyebrow" style={{
-            fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 'clamp(0.72rem, 1vw, 0.85rem)', letterSpacing: '0.28em',
-            textTransform: 'uppercase', color: 'var(--color-gold-deep)', display: 'flex', alignItems: 'center', gap: '0.9rem',
-          }}>
-            <span data-edit-field="home:singleton.heroSubtitleLeft" data-edit-value={content.heroSubtitleLeft}>{content.heroSubtitleLeft}</span>
-            <GoldRule width="1.75rem" />
-            <span data-edit-field="home:singleton.heroSubtitleRight" data-edit-value={content.heroSubtitleRight}>{content.heroSubtitleRight}</span>
-          </span>
+      {/* 1 — the wordmark, over the lit mandap */}
+      <div className="landing-moment landing-moment--open">
+        <div className="landing-copy">
+          <div className="landing-copy-inner">
+            <p className="landing-eyebrow landing-label">
+              <span data-edit-field="home:singleton.heroSubtitleLeft" data-edit-value={content.heroSubtitleLeft}>{content.heroSubtitleLeft}</span>
+              <Rule />
+              <span data-edit-field="home:singleton.heroSubtitleRight" data-edit-value={content.heroSubtitleRight}>{content.heroSubtitleRight}</span>
+            </p>
+            <p className="landing-wordmark font-display">Bougainvil&rsquo;La</p>
+          </div>
+        </div>
+        <div className="landing-cue" aria-hidden>
+          <span>Scroll</span>
+          <span className="landing-cue-line" />
+        </div>
+      </div>
 
-          <h1 className="hero-headline font-display" data-edit-field="home:singleton.heroHeadline" data-edit-value={content.heroHeadline} style={{
-            fontStyle: 'italic', fontWeight: 500, color: 'var(--color-ink)', margin: 0,
-            fontSize: 'clamp(2.1rem, 4.2vw, 3.4rem)', lineHeight: 1.08,
-          }}>
-            {content.heroHeadline}
-          </h1>
-
-          <p className="hero-paragraph" data-edit-field="home:singleton.heroParagraph" data-edit-value={content.heroParagraph} style={{
-            fontFamily: 'var(--font-sans)', fontWeight: 400, fontSize: 'clamp(0.98rem, 1.2vw, 1.08rem)',
-            lineHeight: 1.7, color: 'var(--color-ink-soft)', margin: 0,
-          }}>
-            {content.heroParagraph}
-          </p>
-
-          <div className="hero-feature" style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-            <GoldRule width="1.75rem" />
-            <span data-edit-field="home:singleton.heroFeatureLine" data-edit-value={content.heroFeatureLine} style={{
-              fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: 'clamp(0.72rem, 0.95vw, 0.82rem)', letterSpacing: '0.16em',
-              textTransform: 'uppercase', color: 'var(--color-ink-soft)',
-            }}>
-              {content.heroFeatureLine}
-            </span>
+      {/* 2 — the venue, as the camera orbits and pulls back */}
+      <div className="landing-moment landing-moment--venue">
+        <div className="landing-copy">
+          <div className="landing-copy-inner">
+            <p className="landing-label">
+              <Rule />
+              <span data-edit-field="home:singleton.heroEyebrow" data-edit-value={content.heroEyebrow}>{content.heroEyebrow}</span>
+            </p>
+            <h1 className="landing-headline font-display" data-edit-field="home:singleton.heroHeadline" data-edit-value={content.heroHeadline}>
+              {content.heroHeadline}
+            </h1>
+            <p className="landing-body" data-edit-field="home:singleton.heroParagraph" data-edit-value={content.heroParagraph}>
+              {content.heroParagraph}
+            </p>
+            <p className="landing-label landing-label--quiet">
+              <Rule />
+              <span data-edit-field="home:singleton.heroFeatureLine" data-edit-value={content.heroFeatureLine}>{content.heroFeatureLine}</span>
+            </p>
           </div>
         </div>
       </div>
+
+      {/* 3 — the intro, as it rises over the arches */}
+      <div className="landing-moment landing-moment--intro">
+        <div className="landing-copy">
+          <div className="landing-copy-inner">
+            <h2 className="landing-headline landing-headline--intro font-display" data-edit-field="home:singleton.introHeadline" data-edit-value={content.introHeadline}>
+              {content.introHeadline}
+            </h2>
+            <p className="landing-body" data-edit-field="home:singleton.introParagraph" data-edit-value={content.introParagraph}>
+              {content.introParagraph}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* The misty finale: no copy, just the video, then the curtain into the next section. */}
+      <div className="landing-tail" aria-hidden />
+
+      <style>{`
+        .landing {
+          position: relative;
+          background: var(--color-dark);
+          color: #fff;
+          /* The copy's scrims spill past the screen edge by design; clip them here so
+             they can't widen the page (phones zoom out to fit it). clip, not hidden:
+             hidden would make this a scroll container and break the sticky stage. */
+          overflow-x: clip;
+          --landing-ink: 16, 8, 12; /* the aubergine-black of --color-dark, as RGB for the scrims */
+          --landing-peach: oklch(87% 0.06 58);
+        }
+
+        /* The stage is pinned behind the moments for the section's whole length. It sits
+           in a track spanning the section, so it releases exactly when its bottom meets
+           the section's bottom. (Pulling it out of the flow with a negative margin
+           instead doesn't work: sticky constrains the margin box, which that collapses,
+           so the stage would stay pinned past the end of the section.) lvh, not svh: on
+           phones it has to cover the screen when the URL bar hides. */
+        .landing-track { position: absolute; inset: 0; z-index: 0; }
+        .landing-stage {
+          position: sticky; top: 0; overflow: hidden;
+          height: 100vh; height: 100lvh;
+        }
+        .landing-poster, .landing-canvas {
+          position: absolute; inset: 0; width: 100%; height: 100%;
+          object-fit: cover; object-position: center; display: block;
+        }
+        .landing-canvas { opacity: 0; transition: opacity 0.5s var(--ease-arch); }
+        .landing-canvas[data-ready="true"] { opacity: 1; }
+
+        /* Base legibility: a light overall dim, a deeper fall-off at the foot (where the
+           wordmark sits), a little under the nav, and a soft vignette. Each moment's copy
+           carries its own local scrim on top of this (.landing-copy-inner::before). */
+        .landing-shade {
+          position: absolute; inset: 0; pointer-events: none;
+          background:
+            linear-gradient(to top, rgba(var(--landing-ink), 0.66) 0%, rgba(var(--landing-ink), 0.2) 34%, rgba(var(--landing-ink), 0) 58%),
+            linear-gradient(to bottom, rgba(var(--landing-ink), 0.3) 0%, rgba(var(--landing-ink), 0) 22%),
+            radial-gradient(ellipse 120% 90% at 50% 45%, rgba(var(--landing-ink), 0) 55%, rgba(var(--landing-ink), 0.3) 100%),
+            rgba(var(--landing-ink), 0.1);
+        }
+        .landing-curtain {
+          position: absolute; inset: 0; pointer-events: none; opacity: 0;
+          background: linear-gradient(to top, var(--color-surface) 0%, color-mix(in oklch, var(--color-surface) 55%, transparent) 14%, transparent 34%);
+        }
+
+        .landing-moment {
+          position: relative; z-index: 1;
+          min-height: 100vh; min-height: 100svh;
+          display: flex;
+          padding: clamp(5.5rem, 13vh, 8rem) clamp(1.25rem, 6vw, 5.5rem) clamp(2rem, 8vh, 4.5rem);
+        }
+        /* The gaps and tail set the pacing: the whole 34 s shot spreads across ~3.5
+           screens of scroll (~10 s of footage per screen), slow enough that a wheel
+           notch nudges the camera rather than jumping it. */
+        .landing-moment--open { align-items: flex-end; justify-content: space-between; gap: 2rem; }
+        .landing-moment--venue { align-items: center; margin-top: 38vh; margin-top: 38svh; }
+        .landing-moment--intro { align-items: center; justify-content: flex-end; margin-top: 34vh; margin-top: 34svh; }
+        .landing-tail { height: 84vh; height: 84svh; }
+
+        /* .landing-copy fades out as it leaves; .landing-copy-inner fades in as it
+           arrives (two elements, so the two scroll fades never share one opacity). */
+        .landing-copy {
+          position: relative; max-width: 36rem;
+          text-shadow: 0 1px 2px rgba(var(--landing-ink), 0.3), 0 4px 26px rgba(var(--landing-ink), 0.45);
+        }
+        .landing-copy-inner {
+          position: relative;
+          display: flex; flex-direction: column; gap: clamp(1rem, 2.2vh, 1.4rem);
+        }
+        /* Local scrim, travelling with the copy: a soft dark pool behind the text that
+           fades out well before its edges, so it never reads as a box. */
+        .landing-copy-inner::before {
+          content: ''; position: absolute; z-index: -1; pointer-events: none;
+          inset: -38% -32%;
+          background: radial-gradient(closest-side, rgba(var(--landing-ink), 0.52), rgba(var(--landing-ink), 0.26) 58%, rgba(var(--landing-ink), 0));
+        }
+        .landing-moment--open .landing-copy { max-width: none; }
+        .landing-moment--open .landing-copy-inner { gap: clamp(0.6rem, 1.6vh, 1rem); }
+        .landing-moment--open .landing-copy-inner::before { inset: -45% -20% -30% -25%; }
+
+        .landing-rule { display: inline-block; width: 2.25rem; height: 1px; background: currentColor; opacity: 0.7; }
+
+        .landing-label {
+          display: flex; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin: 0;
+          font-family: var(--font-sans); font-weight: 600; text-transform: uppercase;
+          font-size: clamp(0.7rem, 0.95vw, 0.82rem); letter-spacing: 0.26em;
+          color: var(--landing-peach);
+        }
+        .landing-label--quiet { color: rgba(255, 255, 255, 0.86); letter-spacing: 0.18em; font-weight: 500; }
+
+        .landing-wordmark {
+          margin: 0; font-style: italic; font-weight: 500; line-height: 0.92;
+          font-size: clamp(3.4rem, 12.5vw, 10.5rem); letter-spacing: -0.01em;
+        }
+        .landing-headline {
+          margin: 0; font-style: italic; font-weight: 500; line-height: 1.07;
+          font-size: clamp(2.25rem, 4.4vw, 3.9rem); text-wrap: balance;
+        }
+        .landing-headline--intro { font-size: clamp(2.05rem, 3.8vw, 3.35rem); }
+        .landing-body {
+          margin: 0; font-family: var(--font-sans); font-weight: 400;
+          font-size: clamp(1rem, 1.2vw, 1.12rem); line-height: 1.75;
+          color: rgba(255, 255, 255, 0.92); text-wrap: pretty;
+        }
+
+        .landing-cue {
+          display: flex; flex-direction: column; align-items: center; gap: 0.75rem; flex-shrink: 0;
+          font-family: var(--font-sans); font-weight: 600; font-size: 0.66rem;
+          letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82);
+        }
+        .landing-cue-line {
+          position: relative; width: 1px; height: 3.25rem; overflow: hidden;
+          background: rgba(255, 255, 255, 0.28);
+        }
+        .landing-cue-line::after {
+          content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 40%;
+          background: #fff; animation: landing-cue 2.2s var(--ease-film) infinite;
+        }
+        @keyframes landing-cue {
+          from { transform: translateY(-100%); }
+          to { transform: translateY(250%); }
+        }
+
+        /* Below the nav's desktop breakpoint the sticky "Book / Brochure" bar covers the
+           foot of the screen; keep the wordmark clear of it. */
+        @media (max-width: 1240px) {
+          .landing-moment--open { padding-bottom: calc(clamp(2rem, 8vh, 4.5rem) + 3.5rem); }
+        }
+        @media (max-width: 720px) {
+          .landing-moment--intro { justify-content: flex-start; }
+          /* Here the two eyebrow phrases wrap onto two lines; a dash between them would
+             dangle at the end of the first. */
+          .landing-eyebrow > .landing-rule { display: none; }
+          .landing-eyebrow { gap: 0.45rem 0.85rem; }
+          .landing-copy-inner::before { inset: -22% -18%; }
+          .landing-cue { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .landing-cue-line::after { animation: none; }
+        }
+      `}</style>
     </section>
   )
 }
