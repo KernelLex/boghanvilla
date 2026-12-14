@@ -5,6 +5,7 @@ import { Navigation } from '@/components/Navigation'
 import { Footer } from '@/components/Footer'
 import { StickyMobileCTA } from '@/components/StickyMobileCTA'
 import { WhatsAppButton } from '@/components/WhatsAppButton'
+import { Lightbox } from '@/components/Lightbox'
 import { getSiteSettings } from '@/lib/content/siteSettings'
 import '../globals.css'
 
@@ -21,10 +22,12 @@ import '../globals.css'
 // node can ever cache a response that then goes stale.
 export const dynamic = 'force-dynamic'
 
+// No maximumScale: visitors must be able to pinch-zoom (text, and photos in
+// the lightbox). iOS's zoom-on-focus is avoided at its cause instead: form
+// fields use 16px text (.form-field in the enquiry and contact forms).
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export const metadata: Metadata = {
@@ -47,6 +50,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </SmoothScroll>
         <StickyMobileCTA settings={settings} />
         <WhatsAppButton settings={settings} />
+        <Lightbox />
       </body>
     </html>
   )

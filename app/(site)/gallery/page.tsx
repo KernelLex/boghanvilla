@@ -8,7 +8,10 @@ export const metadata: Metadata = {
     'Explore moments of joy, timeless décor, breathtaking celebrations, and unforgettable memories through the Bougainvil’La gallery, browsable by celebration space.',
 }
 
-function ImageGrid({ urls }: { urls: string[] }) {
+/** Masonry of one venue's photos. `group` ties them together in the lightbox
+ *  (components/Lightbox.tsx), so its previous/next stay within this venue;
+ *  `label` describes them, for screen readers and the lightbox caption. */
+function ImageGrid({ urls, group, label }: { urls: string[]; group: string; label: string }) {
   if (urls.length === 0) {
     return (
       <p style={{ fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: '0.9rem', color: 'var(--color-ink-soft)', fontStyle: 'italic' }}>
@@ -18,10 +21,11 @@ function ImageGrid({ urls }: { urls: string[] }) {
   }
   return (
     <div style={{ columns: '4 220px', columnGap: '0.6rem' }}>
-      {urls.map((src) => (
+      {urls.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          key={src} src={src} alt="" loading="lazy"
+          key={src} src={src} alt={`${label}, photo ${i + 1}`} loading="lazy"
+          data-lightbox={group}
           style={{ width: '100%', height: 'auto', display: 'block', marginBottom: '0.6rem', breakInside: 'avoid' }}
         />
       ))}
@@ -66,13 +70,13 @@ export default async function GalleryPage() {
               Event Setups
             </span>
             <div style={{ marginBottom: '2rem' }}>
-              <ImageGrid urls={v.galleryWithDecor} />
+              <ImageGrid urls={v.galleryWithDecor} group={v.slug} label={`${v.name} — event setup`} />
             </div>
 
             <span style={{ display: 'block', fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: '0.68rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--color-gold-deep)', marginBottom: '0.75rem' }}>
               Venue Views
             </span>
-            <ImageGrid urls={v.galleryWithoutDecor} />
+            <ImageGrid urls={v.galleryWithoutDecor} group={v.slug} label={`${v.name} — venue view`} />
           </div>
         </section>
       ))}

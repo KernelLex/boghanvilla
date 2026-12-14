@@ -60,6 +60,7 @@ export default async function VenueDetailPage({ params }: { params: Promise<{ sl
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={src} src={src} alt={`${venue.name} at Bougainvil'La`}
+              data-lightbox={`venue-${venue.slug}`}
               style={{
                 width: '100%', height: 'auto', display: 'block',
                 marginBottom: venue.highlights.length > 1 ? '0.4rem' : 0,

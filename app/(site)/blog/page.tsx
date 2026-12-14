@@ -34,10 +34,12 @@ export default async function BlogPage() {
             {posts.map((post) => (
               <Link key={post.slug} href={`/blog/${post.slug}/`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                 {post.featuredImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={post.featuredImage} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block', marginBottom: '1.25rem' }}
-                  />
+                  <span className="card-media" style={{ marginBottom: '1.25rem' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={post.featuredImage} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
+                    />
+                  </span>
                 ) : (
                   <div style={{ width: '100%', aspectRatio: '4 / 3', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)', marginBottom: '1.25rem' }} />
                 )}

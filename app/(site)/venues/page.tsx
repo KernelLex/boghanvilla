@@ -34,12 +34,14 @@ export default async function VenuesPage() {
               <Link key={v.slug} href={`/venues/${v.slug}/`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                   {v.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={v.cover} alt={`${v.name} at Bougainvil'La`}
-                      data-edit-field={`venue:${v.id}.cover`} data-edit-type="image" data-edit-value={v.cover}
-                      style={{ width: '100%', height: 'auto', display: 'block' }}
-                    />
+                    <span className="card-media">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={v.cover} alt={`${v.name} at Bougainvil'La`}
+                        data-edit-field={`venue:${v.id}.cover`} data-edit-type="image" data-edit-value={v.cover}
+                        style={{ width: '100%', height: 'auto', display: 'block' }}
+                      />
+                    </span>
                   ) : (
                     <div style={{ width: '100%', aspectRatio: '4 / 3', background: 'linear-gradient(155deg, var(--color-surface-2), var(--color-surface-3) 140%)' }} />
                   )}

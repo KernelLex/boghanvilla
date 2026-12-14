@@ -86,11 +86,20 @@ export default auth((request) => {
   // individual route happens to get classified.
   const response = NextResponse.next()
   response.headers.set('Cache-Control', 'private, no-cache, no-store, max-age=0, must-revalidate')
+
+  // SITE_NOINDEX=1 marks a copy of the site that search engines must not list
+  // next to the real one: the Vercel prototype shown to the client for
+  // approval. A header rather than a robots.txt block, so crawlers can still
+  // fetch the pages and see it. Never set on production (Cloudflare).
+  if (process.env.SITE_NOINDEX === '1') {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
   return response
 })
 
 export const config = {
   // Only page routes — not static assets under public/ (images, fonts, the
-  // brochure PDF), which are genuinely immutable and should stay cached.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|images/|fonts/|brochure\\.pdf).*)'],
+  // brochure PDF) or the app icons, which are genuinely immutable and should
+  // stay cached.
+  matcher: ['/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|apple-icon\\.png|images/|fonts/|brochure\\.pdf).*)'],
 }

@@ -85,6 +85,50 @@ body {
   transform: translateY(0);
 }
 
+/* ─── Keyboard focus ──────────────────────────────────────────────────────────
+   Every link and control shows where keyboard focus is, in the brand's deep
+   peach. :focus-visible, so a mouse click doesn't leave a ring behind. */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent-deep);
+  outline-offset: 3px;
+}
+
+/* ─── Form fields ─────────────────────────────────────────────────────────────
+   Shared by the enquiry and contact forms: a warmer edge on hover, and a soft
+   peach ring on focus in place of the browser's default outline. */
+.form-field {
+  border: 1px solid var(--color-line);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form-field:hover {
+  border-color: var(--color-gold);
+}
+.form-field:focus {
+  outline: none;
+  border-color: var(--color-accent-deep);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 35%, transparent);
+}
+
+/* ─── Image cards ─────────────────────────────────────────────────────────────
+   A link wrapping a .card-media frame: the photo drifts in slightly on hover
+   or keyboard focus, clipped by its frame. */
+.card-media {
+  display: block;
+  overflow: hidden;
+}
+.card-media img {
+  transition: transform 0.9s var(--ease-arch);
+}
+a:hover .card-media img,
+a:focus-visible .card-media img {
+  transform: scale(1.04);
+}
+
+/* Photos that open full-screen (components/Lightbox.tsx). */
+img[data-lightbox] {
+  cursor: zoom-in;
+}
+
 /* ─── Reduced motion ────────────────────────────────────────────────────────  */
 @media (prefers-reduced-motion: reduce) {
   * {

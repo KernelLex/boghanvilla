@@ -17,9 +17,11 @@ const linkStyle: React.CSSProperties = {
   color: 'rgba(255,255,255,0.75)', textDecoration: 'none',
 }
 
+// Ivory, not the muted peach (--color-gold) used for labels on light pages:
+// on this deep-peach footer that peach all but disappeared.
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)', fontWeight: 500, fontSize: '0.7rem', letterSpacing: '0.2em',
-  textTransform: 'uppercase', color: 'var(--color-gold)',
+  fontFamily: 'var(--font-sans)', fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.2em',
+  textTransform: 'uppercase', color: 'var(--color-surface)',
 }
 
 export function Footer({ settings }: { settings: SiteSettings }) {
@@ -76,7 +78,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
       </div>
 
       <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '1.5rem clamp(1.25rem, 4vw, 2.5rem)', textAlign: 'center' }}>
-        <span style={{ fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: '0.72rem', letterSpacing: '0.02em', color: 'rgba(255,255,255,0.45)' }}>
+        <span style={{ fontFamily: 'var(--font-sans)', fontWeight: 300, fontSize: '0.72rem', letterSpacing: '0.02em', color: 'rgba(255,255,255,0.72)' }}>
           © {new Date().getFullYear()} Bougainvil&rsquo;La. All rights reserved.
         </span>
       </div>
