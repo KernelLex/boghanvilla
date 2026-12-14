@@ -14,3 +14,6 @@ cloudflare-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# Vercel CLI's local project link (the client-review prototype)
+.vercel
