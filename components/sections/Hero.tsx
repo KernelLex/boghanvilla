@@ -4,24 +4,27 @@ import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { HomeContent } from '@/lib/content/home'
+import scene from '@/lib/data/landing-scene.json'
 import sequence from '@/lib/data/landing-sequence.json'
 import { createFrameSequence } from '@/lib/frameSequence'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// The home page's landing: the drone shot over the floating mandap, scrubbed by scroll,
-// with the opening copy scrolling over it in three moments —
+// The home page's landing: the drone shot over the floating mandap, rebuilt as a 3D scene
+// that the scroll flies the camera through, along the drone's own path, with the opening
+// copy scrolling over it in three moments —
 //   1. wordmark            over the lit mandap, close up
 //   2. "The Venue"          as the camera orbits and pulls back
 //   3. the intro            as it rises over the arches
 // — then the misty finale plays out under nothing but a fade into the next section.
 //
-// How fast the video plays per pixel of scroll comes from the section's length, which
+// How fast the camera flies per pixel of scroll comes from the section's length, which
 // is set by the moments in it (CSS below: .landing-moment heights + the gaps + tail).
-// Add or remove a moment and the video re-times itself to the new length; nothing in
+// Add or remove a moment and the flight re-times itself to the new length; nothing in
 // the JS needs to change.
 //
-// Frames are built by scripts/extract-frames.sh; lib/frameSequence.ts draws them.
+// The frames are built by scripts/extract-frames.sh and the scene from them by
+// scripts/landing-scene/build.sh; lib/frameSequence.ts flies it, lib/sceneRenderer.ts draws it.
 
 const BASE = '/images/landing'
 type Variant = 'wide' | 'tall'
@@ -50,7 +53,7 @@ export function Hero({ content }: { content: HomeContent }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
     // Reduced motion: the camera flying is exactly the kind of large motion it asks to
-    // avoid. Save-Data: ~10-20 MB of frames is what it asks to avoid. Both keep the
+    // avoid. Save-Data: ~7-13 MB of frames is what it asks to avoid. Both keep the
     // poster, with the same copy over it.
     setScrub(!reduce && !saveData)
 
@@ -61,20 +64,20 @@ export function Hero({ content }: { content: HomeContent }) {
     return () => tall.removeEventListener('change', pick)
   }, [])
 
-  // The scrub itself: scroll position across the section -> frame on the canvas.
+  // The scrub itself: scroll position across the section -> camera position in the scene.
   useEffect(() => {
     const section = sectionRef.current
     const canvas = canvasRef.current
     if (!scrub || !variant || !section || !canvas) return
 
-    const { width, height } = sequence[variant]
     const player = createFrameSequence({
       canvas,
       frameCount: sequence.frameCount,
       keyEvery: sequence.keyEvery,
-      frameWidth: width,
-      frameHeight: height,
+      frameWidth: sequence[variant].width,
       frameUrl: (i) => `${BASE}/${variant}/${frameName(i)}.avif`,
+      scene,
+      depthUrl: `${BASE}/depth.bin`,
       onReady: () => setReady(true),
       onUnsupported: () => { setReady(false); setScrub(false) },
     })
@@ -83,9 +86,9 @@ export function Hero({ content }: { content: HomeContent }) {
     const tween = gsap.to(playhead, {
       frame: sequence.frameCount - 1,
       ease: 'none',
-      // The sticky stage is pinned for exactly this range, so the video runs start to
-      // end while it's on screen. No scrub lag here: the player eases the playhead
-      // itself (and blends between frames), so a lag on top would only add drag.
+      // The sticky stage is pinned for exactly this range, so the flight runs start to
+      // end while it's on screen. No scrub lag here: the player eases the camera itself,
+      // so a lag on top would only add drag.
       scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
       onUpdate: () => player.seek(playhead.frame),
     })

@@ -4,6 +4,9 @@
 #
 #   scripts/extract-frames.sh <path/to/master.mp4>
 #
+# Then run scripts/landing-scene/build.sh, which rebuilds the 3D scene the site shows from
+# these frames. The scene only fits the frames it was built from.
+#
 # The master itself isn't kept in this repo — a 1080p drone master is ~150 MB, over
 # GitHub's 100 MB per-file limit. Keep it with the rest of the source photography.
 #
@@ -29,14 +32,13 @@ OUT="$PROJECT_DIR/public/images/landing"
 MANIFEST="$PROJECT_DIR/lib/data/landing-sequence.json"
 
 # Keep every STEP-th source frame. 3 turns the 30 fps, 33.8 s master into 338 frames
-# (10 per second of footage): the whole shot, close enough together that blending
-# neighbours (lib/frameSequence.ts) reads as motion rather than a cross-dissolve.
+# (10 per second of footage): the whole shot, close enough together for the camera's path
+# to be followed from one to the next.
 STEP=3
-# Two qualities. Every KEY_EVERY-th frame (and the last) is a full-quality "key" frame;
-# the ones between are encoded lighter (~35% smaller). In-betweens are only ever on
-# screen mid-scroll, blended with their neighbours — the player settles on a key frame
-# whenever scrolling stops — so their softness never shows, and the density costs
-# ~20 MB (desktop) / ~10 MB (phone) instead of ~25 / ~12.5 at full quality throughout.
+# Two qualities. Every KEY_EVERY-th frame (and the last) is a full-quality "key" frame: the
+# 3D scene is drawn from these, and they're all a visitor downloads (~13 MB on a desktop,
+# ~6 MB on a phone). The ones between are encoded lighter; they're only there for
+# scripts/landing-scene/build.sh to follow the drone's path by.
 KEY_EVERY=2
 WIDE_CRF_KEY=32;  WIDE_CRF_BETWEEN=38
 # The tall set is shown ~2x upscaled on phones, so it gets slightly lower CRFs.
@@ -103,5 +105,5 @@ cat > "$MANIFEST" <<JSON
 }
 JSON
 
-echo "Done: $COUNT frames"
+echo "Done: $COUNT frames. Now rebuild the 3D scene from them: scripts/landing-scene/build.sh"
 du -sh "$OUT/wide" "$OUT/tall"

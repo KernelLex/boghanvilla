@@ -53,16 +53,23 @@ originals (handles HEIC correctly via `pillow-heif`) into `public/images/`;
 ## Landing video
 
 The home page opens on a drone shot of the floating mandap that plays as you scroll
-(`components/sections/Hero.tsx`). It isn't a `<video>`: it's 338 AVIF stills drawn to a canvas
-(`lib/frameSequence.ts`), which scrubs smoothly in every browser, where seeking a video on
-scroll stutters. To swap in a new shot, keep the master with the rest of the source
-photography (it's too large for git) and run:
+(`components/sections/Hero.tsx`). It isn't a `<video>` but the footage rebuilt as a 3D scene:
+170 key frames of it, each given its real depth, with the scroll flying a camera past them
+along the drone's own path (`lib/frameSequence.ts` flies it, `lib/sceneRenderer.ts` draws it).
+So the view moves continuously however slowly you scroll, where a video or a set of stills
+steps from one frame to the next. To swap in a new shot, keep the master with the rest of the
+source photography (it's too large for git) and run:
 
 ```bash
 scripts/extract-frames.sh /path/to/master.mp4
+scripts/landing-scene/build.sh
 ```
 
-That grades the footage, writes the frames to `public/images/landing/` (a 1920px set, plus a
-lighter portrait crop for phones) and updates `lib/data/landing-sequence.json`. Needs ffmpeg
-with `libsvtav1` and `libwebp`. Visitors with reduced motion or Save-Data on, or a browser
-without AVIF, get the first frame as a still with the same copy over it.
+The first grades the footage, writes the frames to `public/images/landing/` (a 1920px set, plus
+a lighter portrait crop for phones) and updates `lib/data/landing-sequence.json`. Needs ffmpeg
+with `libsvtav1` and `libwebp`. The second works out the drone's path and the depth of every key
+frame from those frames, and writes `lib/data/landing-scene.json` and
+`public/images/landing/depth.bin`. Needs an NVIDIA graphics card and about half an hour; see the
+top of the script. Always run both: the scene only fits the frames it was built from. Visitors
+with reduced motion or Save-Data on, or a browser without WebGL 2 or AVIF, get the first frame
+as a still with the same copy over it.
